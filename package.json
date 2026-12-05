@@ -1,0 +1,39 @@
+{
+  "name": "nexo-gestao",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "NEXO Gestão — Controle de Férias (NEXO DP) e Custo de Pessoal (NEXO Gestão)",
+  "scripts": {
+    "dev": "tsx watch --clear-screen=false --exclude \"./vite.config.ts*\" --exclude \"./src/**\" --exclude \"./node_modules/**\" server/index.ts",
+    "build": "vite build",
+    "start": "cross-env NODE_ENV=production tsx server/index.ts",
+    "seed": "tsx server/seed.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "^5.3.0",
+    "cross-env": "^10.1.0",
+    "decimal.js": "^10.6.0",
+    "express": "^5.3.0",
+    "fflate": "^0.8.3",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.30.6"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.7",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@types/supertest": "^7.2.1",
+    "@vitejs/plugin-react": "^4.7.0",
+    "exceljs": "^4.4.0",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^5.4.21",
+    "vitest": "^2.1.9"
+  }
+}
