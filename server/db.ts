@@ -3,9 +3,14 @@ import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
-// SQLite nativo do Node 22 (sem dependência compilada). Carregado via require para que
-// ferramentas de build não reescrevam o especificador "node:sqlite".
-const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as typeof import('node:sqlite');
+// SQLite nativo do Node 22 (sem dependência compilada). Carregado em tempo de execução para que
+// empacotadores (Vite, esbuild do Netlify) não tentem resolver o especificador "node:sqlite".
+const carregarSqlite = (): typeof import('node:sqlite') => {
+  const p = process as unknown as { getBuiltinModule?: (id: string) => unknown };
+  if (typeof p.getBuiltinModule === 'function') return p.getBuiltinModule('node:sqlite') as typeof import('node:sqlite');
+  return createRequire(import.meta.url)('node:sqlite') as typeof import('node:sqlite');
+};
+const { DatabaseSync } = carregarSqlite();
 
 export type DB = DatabaseSyncType;
 
@@ -170,10 +175,14 @@ CREATE TABLE IF NOT EXISTS audit_log (
 CREATE INDEX IF NOT EXISTS ix_audit_company ON audit_log(company_id, modulo, created_at);
 `;
 
-export function openDb(file: string): DB {
+/**
+ * Abre (ou cria) a base. `wal: false` mantém tudo num único arquivo após cada transação — usado na versão
+ * de demonstração do Netlify, que copia o arquivo inteiro para o armazenamento do site.
+ */
+export function openDb(file: string, opts: { wal?: boolean } = {}): DB {
   if (file !== ':memory:') mkdirSync(dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
-  if (file !== ':memory:') db.exec('PRAGMA journal_mode = WAL;');
+  if (file !== ':memory:') db.exec(opts.wal === false ? 'PRAGMA journal_mode = DELETE;' : 'PRAGMA journal_mode = WAL;');
   db.exec(SCHEMA);
   return db;
 }

@@ -1,4 +1,5 @@
 import express, { type NextFunction, type Request, type Response, Router } from 'express';
+import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -12,7 +13,11 @@ import { ImportError, analisarArquivo, confirmarImportacao, descartarPrevia, his
 import { calcularFerias, calendarioAnual } from '../shared/ferias/engine';
 import { yearOf } from '../shared/dates';
 
-const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), '..', 'fixtures');
+/** Pasta das planilhas de exemplo: ao lado do código-fonte, ou na raiz do pacote da função do Netlify. */
+function pastaExemplos(): string {
+  const candidatas = [process.env.NEXO_EXEMPLOS, join(dirname(fileURLToPath(import.meta.url)), '..', 'fixtures'), join(process.cwd(), 'fixtures')];
+  return candidatas.find((p): p is string => !!p && existsSync(join(p, 'Controle_de_Ferias.xlsx'))) ?? join(process.cwd(), 'fixtures');
+}
 const EXEMPLOS = {
   ferias: 'Controle_de_Ferias.xlsx',
   custos: 'Custo_Folha_e_Beneficios_por_Colaborador_e_Setor.xlsx',
@@ -181,7 +186,7 @@ export function apiRouter(db: DB, opts: { secureCookies: boolean }): Router {
   imp.post('/exemplo/:modulo', async (req, res) => {
     const modulo = req.params.modulo as keyof typeof EXEMPLOS;
     if (!(modulo in EXEMPLOS)) throw new NotFoundError('Exemplo não encontrado.');
-    const buffer = await readFile(join(FIXTURES, EXEMPLOS[modulo]));
+    const buffer = await readFile(join(pastaExemplos(), EXEMPLOS[modulo]));
     res.json(await analisarArquivo(db, req.user!, buffer, EXEMPLOS[modulo]));
   });
   imp.post('/:id/previa', (req, res) => {

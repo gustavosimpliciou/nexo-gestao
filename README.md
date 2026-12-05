@@ -47,6 +47,24 @@ banco SQLite (sem disco persistente, os dados somem a cada reinício):
 Antes de abrir para outras pessoas, troque as senhas dos usuários de teste: o repositório é público e a senha de
 teste está em `server/seed.ts`.
 
+### Demonstração no Netlify (dados fictícios)
+
+O `netlify.toml` publica uma versão de demonstração que não precisa de banco externo:
+
+- a interface sai do build do Vite (`dist/`) e a API roda na função `netlify/functions/api.mts`, que atende `/api/*`
+  com a mesma aplicação Express do servidor local;
+- a base SQLite inteira fica guardada no **Netlify Blobs** do site (loja `nexo-gestao-demo`). Cada cópia da função
+  confere a versão antes de responder e só grava se ninguém gravou antes; havendo gravação simultânea, a resposta é
+  409 e a próxima tentativa já usa a base atualizada (`server/netlify/demo.ts`);
+- a base começa vazia, com os usuários de teste. Os botões *Exemplo de férias / Exemplo de custos* da tela
+  *Importar planilha* carregam as planilhas fictícias;
+- a variável de ambiente `NEXO_SENHA` (escopo *Functions*), se definida no Netlify, passa a ser a senha de todos os
+  usuários. Sem ela, vale a senha de teste de `server/seed.ts`;
+- `GET /api/saude` informa se a função, a base e as planilhas de exemplo estão disponíveis.
+
+Serve para testar com uma ou poucas pessoas. **Não cadastre dados reais nesta versão**: para uso real, o próximo passo
+é ligar o sistema a um banco Postgres (Supabase) com senhas guardadas nas variáveis de ambiente do Netlify.
+
 ## Arquitetura
 
 ```

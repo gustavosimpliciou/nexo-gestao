@@ -1,5 +1,5 @@
 import type { DB } from './db';
-import { hashPassword } from './auth';
+import { hashPassword, verifyPassword } from './auth';
 
 /**
  * Usuários de teste para desenvolvimento local. A empresa começa com a base vazia:
@@ -13,14 +13,27 @@ export const USUARIOS_TESTE = [
 ] as const;
 export const SENHA_TESTE = 'nexo2026';
 
-export function seed(db: DB, empresa = 'Empresa Demonstração') {
+export function seed(db: DB, empresa = 'Empresa Demonstração', senha = SENHA_TESTE) {
   const existe = db.prepare('SELECT id FROM companies LIMIT 1').get() as { id: number } | undefined;
   if (existe) return existe.id;
   const r = db.prepare('INSERT INTO companies (name) VALUES (?)').run(empresa);
   const companyId = Number(r.lastInsertRowid);
   const ins = db.prepare('INSERT INTO users (company_id, email, name, password_hash, perm_ferias, perm_custos, is_admin) VALUES (?, ?, ?, ?, ?, ?, ?)');
-  for (const u of USUARIOS_TESTE) ins.run(companyId, u.email, u.nome, hashPassword(SENHA_TESTE), u.ferias ? 1 : 0, u.custos ? 1 : 0, u.admin ? 1 : 0);
+  for (const u of USUARIOS_TESTE) ins.run(companyId, u.email, u.nome, hashPassword(senha), u.ferias ? 1 : 0, u.custos ? 1 : 0, u.admin ? 1 : 0);
   return companyId;
+}
+
+/**
+ * Troca a senha de todos os usuários quando ela não confere com a informada (usado pela demonstração do
+ * Netlify com a variável NEXO_SENHA). Devolve true se alterou alguma coisa.
+ */
+export function aplicarSenha(db: DB, senha: string): boolean {
+  const primeiro = db.prepare('SELECT password_hash FROM users ORDER BY id LIMIT 1').get() as { password_hash: string } | undefined;
+  if (!primeiro || verifyPassword(senha, primeiro.password_hash)) return false;
+  const upd = db.prepare('UPDATE users SET password_hash = ? WHERE id = ?');
+  for (const u of db.prepare('SELECT id FROM users').all() as { id: number }[]) upd.run(hashPassword(senha), u.id);
+  db.prepare('DELETE FROM sessions').run();
+  return true;
 }
 
 // Execução direta: npm run seed

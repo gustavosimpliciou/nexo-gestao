@@ -52,10 +52,10 @@ export function Login() {
         <button className="btn btn-primary" style={{ width: '100%', marginTop: 18 }} disabled={enviando}>
           {enviando ? 'Entrando…' : 'Entrar'}
         </button>
-        {import.meta.env.DEV && (
+        {(import.meta.env.DEV || import.meta.env.VITE_NEXO_DEMO === '1') && (
           <p className="muted small" style={{ marginTop: 16 }}>
-            Ambiente de desenvolvimento — usuários de teste em <code>server/seed.ts</code>: admin@nexo.local (férias e custos), ferias@nexo.local (só férias),
-            custos@nexo.local (só custos).
+            {import.meta.env.DEV ? 'Ambiente de desenvolvimento' : 'Demonstração com dados fictícios — não cadastre dados reais aqui'} — usuários de teste em{' '}
+            <code>server/seed.ts</code>: admin@nexo.local (férias e custos), ferias@nexo.local (só férias), custos@nexo.local (só custos).
           </p>
         )}
       </form>

@@ -1,0 +1,48 @@
+# Publicação no Netlify — versão de demonstração (dados fictícios guardados no Netlify Blobs).
+# Interface: build do Vite em dist/. API: função netlify/functions/api.mts, que atende /api/*.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # Mostra na tela de login o aviso de demonstração com dados fictícios.
+  VITE_NEXO_DEMO = "1"
+
+[functions]
+  directory = "netlify/functions"
+  # Planilhas usadas pelos botões "Exemplo de férias" e "Exemplo de custos".
+  included_files = ["fixtures/*.xlsx"]
+  external_node_modules = ["express"]
+
+# Rotas da interface (React Router) devolvem o index.html. /api/* fica com a função.
+[[redirects]]
+  from = "/login"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/importar"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/ferias"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/ferias/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/custos"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/custos/*"
+  to = "/index.html"
+  status = 200
