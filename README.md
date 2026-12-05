@@ -31,6 +31,22 @@ O banco fica em `data/nexo.db` (apague o arquivo para voltar à base vazia). Usu
 A empresa começa **vazia**. Os dados fictícios dos anexos só entram por *Importar planilha* →
 “Exemplo de férias / Exemplo de custos” (ou pelo envio dos próprios arquivos).
 
+### Publicar na internet
+
+O GitHub guarda o código, mas o **GitHub Pages não roda este sistema**: ele só entrega arquivos estáticos, e a
+NEXO Gestão precisa de um servidor Node.js (login, cálculos e banco ficam no servidor). Aberto pelo Pages, ou com o
+`index.html` aberto direto, aparece só um aviso explicando isso.
+
+Para ter um endereço na internet, use uma hospedagem que rode Node.js 22.13+ e tenha **disco persistente** para o
+banco SQLite (sem disco persistente, os dados somem a cada reinício):
+
+- comando de build: `npm install && npm run build`; comando de início: `npm start` (a porta vem da variável `PORT`);
+- `NEXO_DB` apontando para um arquivo dentro do disco persistente (ex.: `/data/nexo.db`);
+- `COOKIE_SECURE=1` quando o endereço for HTTPS.
+
+Antes de abrir para outras pessoas, troque as senhas dos usuários de teste: o repositório é público e a senha de
+teste está em `server/seed.ts`.
+
 ## Arquitetura
 
 ```

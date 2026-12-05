@@ -6,9 +6,56 @@
     <meta name="theme-color" content="#063f36" />
     <link rel="icon" type="image/png" href="/brand/marca-n.png" />
     <title>NEXO Gestão</title>
+    <style>
+      /* Aviso mostrado só quando a interface não carrega (página aberta sem o servidor, ex.: GitHub Pages
+         ou index.html aberto direto). Quando o sistema carrega, o React substitui todo o conteúdo de #root. */
+      .boot-fundo {
+        opacity: 0;
+        animation: boot-aparecer 0.2s ease 1.5s forwards;
+        position: fixed;
+        inset: 0;
+        overflow-y: auto;
+        background: #f7f4ee;
+      }
+      .boot-aviso {
+        box-sizing: border-box;
+        max-width: 600px;
+        margin: 10vh auto;
+        padding: 32px;
+        background: #fff;
+        border: 1px solid #e6dccb;
+        border-top: 4px solid #b78a43;
+        border-radius: 14px;
+        color: #1f2a27;
+        font: 16px/1.55 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      }
+      .boot-aviso h1 { margin: 0 0 4px; color: #063f36; font-size: 24px; }
+      .boot-aviso h2 { margin: 0 0 16px; font-size: 17px; font-weight: 600; }
+      .boot-aviso p { margin: 0 0 12px; }
+      .boot-aviso pre { margin: 0 0 12px; padding: 12px 14px; background: #f4ebdd; border-radius: 8px; overflow-x: auto; font-size: 14px; }
+      @keyframes boot-aparecer { to { opacity: 1; } }
+      @media (max-width: 640px) { .boot-aviso { margin: 16px; padding: 22px; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot-fundo">
+      <main class="boot-aviso">
+        <h1>NEXO Gestão</h1>
+        <h2>O sistema não abriu nesta página.</h2>
+        <p>
+          Este endereço só entrega os arquivos do projeto. A NEXO Gestão precisa de um servidor Node.js rodando,
+          porque o login, os cálculos e o banco de dados ficam nele. Por isso o GitHub Pages, ou o arquivo
+          <code>index.html</code> aberto direto, não mostra o sistema.
+        </p>
+        <p>Para usar no computador (Node.js 22.13 ou mais novo), na pasta do projeto:</p>
+        <pre>npm install
+npm run dev</pre>
+        <p>Depois abra <strong>http://localhost:5180</strong>.</p>
+        <p>Para ter um endereço na internet, publique o projeto numa hospedagem que rode Node.js (veja o README).</p>
+      </main>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
